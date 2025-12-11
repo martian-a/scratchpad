@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://xylarium.org/ns/xml/ixspec" ixml-grammar="../grammar/karaoke_song_list.ixml">
+
+	<x:helper stylesheet="http://xylarium.org/ns/xslt/utils/strip-space.xsl" />
+		
+	<x:scenario label="Functional tests for document type declaration iXML (only supports external DTD definition)">										
+							
+		<x:scenario label="System">
+			
+			<x:context href="../data/input/text/xhtml_system_path.txt" />
+			
+			<x:expect href="../data/expected/dtd-declaration/xhtml_system_path.xml"
+				label="External definition with system identifier but no public identifier."
+				select="/*" />			
+			
+		</x:scenario>
+					
+	</x:scenario>
+	
+</x:description>

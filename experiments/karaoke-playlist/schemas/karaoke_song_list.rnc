@@ -1,0 +1,90 @@
+namespace ixml = "http://invisiblexml.org/NS"
+namespace local = ""
+namespace s = "http://www.ascc.net/xml/schematron"
+namespace sa = "http://xproc.org/ns/syntax-annotations"
+namespace xs = "http://www.w3.org/2001/XMLSchema"
+
+start = song-list
+
+artist = element artist {
+	artist.content-model
+}
+
+artists = element artists {
+	artists.content-model
+}
+
+group = element group {
+	group.content-model
+}
+
+song = element song {
+	song.content-model
+}
+
+song-list = element song-list {
+	song-list.content-model
+}
+
+songs = element songs {
+	songs.content-model
+}
+
+# Content models
+
+artist.content-model = (
+	text
+)
+
+artists.content-model = (
+	mixed { artist+ }
+)
+
+group.content-model = (
+	group.attlist,
+	artists,
+	songs
+) 
+
+song.content-model = (
+	song.attlist,
+	text
+)
+
+song-list.content-model = (
+	song-list.attlist,
+	group+
+)
+
+songs.content-model = (
+	song+
+)
+
+# Attribute lists
+
+group.attlist = (
+	group.key.attr
+)
+
+song.attlist = (
+	multiplex.attr?,
+	song.code.attr
+)
+
+song-list.attlist = (
+	song-list.state.attr?
+)
+
+
+# Attributes
+
+song.code.attr = attribute code { xsd:string }
+
+group.key.attr = attribute key { xsd:string }
+
+multiplex.attr = attribute multiplex { xsd:boolean }
+
+song-list.state.attr = attribute ixml:state {
+	"ambiguous" | 
+	"unambiguous"
+}

@@ -1,8 +1,16 @@
 # Local settings
 .project
 *.xpr
+cmd.*
 
 # Ephemeral files
 output/
+results/
+debug/
 tmp/
 *.properties
+*.tmp
+tmp.*
+
+# Bug reports
+bug-reports/

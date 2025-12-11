@@ -1,0 +1,17 @@
+{ 
+Title: The Old School Yard Karaoke Song List
+Description: An iXML Grammar for the text copied from a song list PDF
+
+Author: Sheila Thomson
+
+History: (2025-08-03) This file created.
+} 
+
+   song-list: group* .
+       group: artist, song+ .
+      artist: ~[#a; #d]+, line-ending .
+        song: ~[#a; #d]+, code .
+       @code: -" ", ["A"-"Z"], ["A"-"Z"], ["0"-"9"]+, line-ending .      
+-line-ending: cr?, lf .
+         -cr: -#d .
+         -lf: -#a .

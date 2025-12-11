@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<antlib
+    xmlns:if="ant:if"
+    xmlns:unless="ant:unless"
+    xmlns:local="http://xylarium.org/ns/ant/macros/utils/scratchpad">
+	
+    
+    <macrodef
+        name="karaoke-playlist"
+        description="Create a Spotify playlist from a karaoke song list."> 
+        
+        <attribute name="src" />
+    	<attribute name="bug-fixes" />
+    	<attribute name="result" default="" />
+    	<attribute name="xproc-processor" />
+        
+        <sequential>                                  
+                     
+        	<local name="local.step" />        
+        	<local name="local.step.name" />
+        	<local name="local.step.available" />
+        	<property name="local.step" location="${scratchpad.build-file.dir}/../src/karaoke-playlist/karaoke_txt2spotify.xpl" />        	
+        	<basename property="local.step.name" file="${local.step}" suffix=".xpl" />				
+        	<available property="local.step.available" file="${local.step}" />			
+        	<fail message="$${local.step} not found: ${local.step}" unless:true="${local.step.available}" />
+        	
+        	<local name="local.result.dir" />
+        	<dirname property="local.result.dir" file="@{result}"  />
+        	
+        	<echoproperties prefix="scratchpad" if:true="${scratchpad.debug}" />
+        	<echoproperties prefix="local" if:true="${scratchpad.debug}" />
+        	<if>
+        		<equals arg1="true" arg2="${scratchpad.debug}" />
+        		<then>
+        			<echo>@src: @{src}</echo>
+        			<echo>@bug-fixes: @{bug-fixes}</echo>
+        			<echo>@result: @{result}</echo>
+        			<echo>@xproc-processor: @{xproc-processor}</echo>
+        		</then>
+        	</if>
+        	
+        	<mkdir dir="${local.result.dir}" />
+        	
+        	<echo message="${line.separator}***${line.separator}Running ${local.step.name} with @{xproc-processor}${line.separator}***" />
+        	
+            <if>
+            	<equals arg1="calabash" arg2="@{xproc-processor}" />
+            	<then>
+            		
+            		<java classname="com.xmlcalabash.app.Main" failonerror="true">					
+            			<classpath refid="scratchpad.classpath.calabash" />		        		        		
+            			
+            			<!-- Config -->
+            			<arg value="--configuration:${scratchpad.lib.xproc-processor.calabash.config}" if:set="scratchpad.lib.xproc-processor.calabash.config" />	            			
+            			
+            			<!-- Ports -->
+            			<arg value="--input:text/plain@source=@{src}" />
+            			<arg value="--input:text/plain@bug-fixes=@{bug-fixes}" />
+            			<arg value="--output:result=@{result}" unless:blank="@{result}" />
+            			
+            			<!-- Pipeline -->
+            			<arg value="${local.step}" />      	
+            			
+            			<!-- Pipeline Options -->
+            			<arg value="debug=${scratchpad.debug}" />    
+            			<arg value="debug-base-dir=${scratchpad.tmp-dir}" />    
+
+            		</java>	
+            		
+            	</then>
+            	<elseif>
+            		<equals arg1="morgana" arg2="@{xproc-processor}" />
+            		<then>
+            			
+            			<java classname="com.xml_project.morganaxproc3.XProcEngine" failonerror="true">					
+            				<classpath refid="scratchpad.classpath.morgana" />		        		        		
+            				
+            				<arg value="-config=${scratchpad.lib.xproc-processor.morgana.config}" if:set="scratchpad.lib.xproc-processor.morgana.config" />		
+            				
+            				<!-- Pipeline -->
+            				<arg value="${local.step}" />   
+            				
+            				<!-- Pipeline Options -->
+            				<arg value="-static:debug=${scratchpad.debug}" />  
+            				<arg value="-option:debug-base-dir=${scratchpad.tmp-dir}" />
+            				            				
+            				<!-- Switch for creating missing directories -->
+            				<arg value="-cp" />
+            				<arg value="-debug" if:true="${scratchpad.debug}" />
+            				
+            				<!-- Inputs and outputs -->
+            				<arg value="-input:source=@{src}" />
+            				<arg value="-input:bug-fixes=@{bug-fixes}" />
+            				<arg value="-output:result=@{result}" />
+            				
+            			</java>	
+            			
+            		</then>
+            	</elseif>
+            	<else>
+            		<fail message="Unrecognised or unsupported XProc processor: @{xproc-processor" />
+            	</else>
+            </if>        	                    
+            
+        </sequential>		
+    </macrodef>		
+
+
+	<macrodef
+		name="apply-bug-fixes"
+		description="Apply a list of bug fixes to a text file."> 
+		
+		<attribute name="src" />
+		<attribute name="bug-fixes" />
+		<attribute name="result" default="" />
+		<attribute name="xproc-processor" />
+		
+		<sequential>                                  
+			
+			<local name="local.step" />        
+			<local name="local.step.name" />
+			<local name="local.step.available" />
+			<property name="local.step" location="${scratchpad.build-file.dir}/../src/karaoke-playlist/apply_bug_fixes.xpl" />        	
+			<basename property="local.step.name" file="${local.step}" suffix=".xpl" />				
+			<available property="local.step.available" file="${local.step}" />			
+			<fail message="$${local.step} not found: ${local.step}" unless:true="${local.step.available}" />
+			
+			<local name="local.result.dir" />
+			<dirname property="local.result.dir" file="@{result}"  />
+			
+			<echoproperties prefix="scratchpad" if:true="${scratchpad.debug}" />
+			<echoproperties prefix="local" if:true="${scratchpad.debug}" />
+			<if>
+				<equals arg1="true" arg2="${scratchpad.debug}" />
+				<then>
+					<echo>@src: @{src}</echo>
+					<echo>@bug-fixes: @{bug-fixes}</echo>
+					<echo>@result: @{result}</echo>
+					<echo>@xproc-processor: @{xproc-processor}</echo>
+				</then>
+			</if>
+			
+			<mkdir dir="${local.result.dir}" />
+			
+			<echo message="${line.separator}***${line.separator}Running ${local.step.name} with @{xproc-processor}${line.separator}***" />
+			
+			<if>
+				<equals arg1="calabash" arg2="@{xproc-processor}" />
+				<then>
+					
+					<java classname="com.xmlcalabash.app.Main" failonerror="true">					
+						<classpath refid="scratchpad.classpath.calabash" />		        		        		
+						
+						<!-- Config -->
+						<arg value="--configuration:${scratchpad.lib.xproc-processor.calabash.config}" if:set="scratchpad.lib.xproc-processor.calabash.config" />	            			
+						
+						<!-- Ports -->
+						<arg value="--input:text/plain@source=@{src}" />
+						<arg value="--input:text/plain@bug-fixes=@{bug-fixes}" />
+						<arg value="--output:result=@{result}" unless:blank="@{result}" />
+						
+						<!-- Pipeline -->
+						<arg value="${local.step}" />      	 
+						
+					</java>	
+					
+				</then>
+				<elseif>
+					<equals arg1="morgana" arg2="@{xproc-processor}" />
+					<then>
+						
+						<java classname="com.xml_project.morganaxproc3.XProcEngine" failonerror="true">					
+							<classpath refid="scratchpad.classpath.morgana" />		        		        		
+							
+							<arg value="-config=${scratchpad.lib.xproc-processor.morgana.config}" if:set="scratchpad.lib.xproc-processor.morgana.config" />		
+							
+							<!-- Pipeline -->
+							<arg value="${local.step}" />   
+							
+							<!-- Switch for creating missing directories -->
+							<arg value="-cp" />
+							<arg value="-debug" if:true="${scratchpad.debug}" />
+							
+							<!-- Inputs and outputs -->
+							<arg value="-input:source=@{src}" />
+							<arg value="-input:bug-fixes=@{bug-fixes}" />
+							<arg value="-output:result=@{result}" />
+							
+						</java>	
+						
+					</then>
+				</elseif>
+				<else>
+					<fail message="Unrecognised or unsupported XProc processor: @{xproc-processor" />
+				</else>
+			</if>        	                    
+			
+		</sequential>		
+	</macrodef>	
+	
+	
+	<macrodef
+		name="batch-validate"
+		description="Find XML files and validate them against multiple schemas."> 
+		
+		<attribute name="src-dir" />
+		<attribute name="result" default="" />
+		<attribute name="xproc-processor" />
+		
+		<sequential>                                  
+			
+			<local name="local.step" />        
+			<local name="local.step.name" />
+			<local name="local.step.available" />
+			<property name="local.step" location="${scratchpad.build-file.dir}/../src/batch-validate/batch_validate.xpl" />        	
+			<basename property="local.step.name" file="${local.step}" suffix=".xpl" />				
+			<available property="local.step.available" file="${local.step}" />			
+			<fail message="$${local.step} not found: ${local.step}" unless:true="${local.step.available}" />
+			
+			<local name="local.result.dir" />
+			<dirname property="local.result.dir" file="@{result}"  />
+			
+			<echoproperties prefix="scratchpad" if:true="${scratchpad.debug}" />
+			<echoproperties prefix="local" if:true="${scratchpad.debug}" />
+			<if>
+				<equals arg1="true" arg2="${scratchpad.debug}" />
+				<then>
+					<echo>@src-dir: @{src-dir}</echo>
+					<echo>@result: @{result}</echo>
+					<echo>@xproc-processor: @{xproc-processor}</echo>
+				</then>
+			</if>
+			
+			<mkdir dir="${local.result.dir}" />
+			
+			<echo message="${line.separator}***${line.separator}Running ${local.step.name} with @{xproc-processor}${line.separator}***" />
+			
+			<if>
+				<equals arg1="calabash" arg2="@{xproc-processor}" />
+				<then>
+					
+					<java classname="com.xmlcalabash.app.Main" failonerror="true">					
+						<classpath refid="scratchpad.classpath.calabash" />		        		        		
+						
+						<!-- Config -->
+						<arg value="--configuration:${scratchpad.lib.xproc-processor.calabash.config}" if:set="scratchpad.lib.xproc-processor.calabash.config" />	            			
+						
+						<!-- Ports -->
+						<arg value="--output:result=@{result}" unless:blank="@{result}" />
+						
+						<!-- Pipeline -->
+						<arg value="${local.step}" />      	
+						
+						<!-- Pipeline Options -->
+						<arg value="src-dir=@{src-dir}" />  
+						<arg value="debug=${scratchpad.debug}" />    
+						<arg value="debug-base-dir=${scratchpad.tmp-dir}" />    
+						
+					</java>	
+					
+				</then>
+				<elseif>
+					<equals arg1="morgana" arg2="@{xproc-processor}" />
+					<then>
+						
+						<java classname="com.xml_project.morganaxproc3.XProcEngine" failonerror="true">					
+							<classpath refid="scratchpad.classpath.morgana" />		        		        		
+							
+							<arg value="-config=${scratchpad.lib.xproc-processor.morgana.config}" if:set="scratchpad.lib.xproc-processor.morgana.config" />		
+							
+							<!-- Pipeline -->
+							<arg value="${local.step}" />   
+							
+							<!-- Pipeline Options -->
+							<arg value="-option:src-dir=@{src-dir}" />  
+							<arg value="-static:debug=${scratchpad.debug}" />  
+							<arg value="-option:debug-base-dir=${scratchpad.tmp-dir}" />
+							
+							<!-- Switch for creating missing directories -->
+							<arg value="-cp" />
+							<arg value="-debug" if:true="${scratchpad.debug}" />
+							
+							<!-- Inputs and outputs -->
+							<arg value="-output:result=@{result}" />
+							
+						</java>	
+						
+					</then>
+				</elseif>
+				<else>
+					<fail message="Unrecognised or unsupported XProc processor: @{xproc-processor" />
+				</else>
+			</if>
+						
+		</sequential>		
+	</macrodef>			
+    
+</antlib>

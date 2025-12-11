@@ -1,0 +1,32 @@
+{  
+Title: The Old School Yard Karaoke Song List
+Description: An iXML Grammar for the text copied from a song list PDF
+
+Author: Sheila Thomson
+
+History: (2025-08-03) This file created.
+} 
+{[+pragma nineml "https://nineml.org/ns/pragma/"]}
+
+               song-list: group+, file-ending? .
+                   group: (artists, songs) .
+                   songs: song+ .
+                 artists: space-separator?, artist**artist-separator, line-ending .
+                  artist: text .
+       -artist-separator: (" And "; " Feat. "; " & "; ", ") .
+                    song: space-separator?, text, {[nineml priority 2]} multiplex?, {[nineml priority 3]} code, line-ending .
+              @multiplex: -" (Multiplex)", +"true" .
+                   @code: -" ", [Lu], [Lu], [Nd], [Nd], [Nd], [Nd], [Nd] .
+        -space-separator: (unwanted-standard-space | tab)+ .
+            -line-ending: cr?, lf .
+                     -cr: -#d .
+                     -lf: -#a .
+                    -tab: -#9 .
+                   -text: word++" " .
+                   -word: (characters; numbers; punctuation; symbols)+ .
+             -characters: [L] .
+                -numbers: [N] .
+            -punctuation: [P] .
+                -symbols: [S] .
+-unwanted-standard-space: -#20 .
+            -file-ending: (line-ending; space-separator)+ .

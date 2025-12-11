@@ -1,0 +1,174 @@
+<project
+	xmlns:if="ant:if"
+	xmlns:unless="ant:unless"
+	xmlns:scratchpad="http://xylarium.org/ns/ant/macros/utils/scratchpad"
+	basedir="."
+	name="scratchpad"
+	default="clean-init">
+	
+		
+	<target name="init-properties">	
+		
+		<dirname property="scratchpad.build-file.dir" file="${ant.file}" />
+		
+		<!-- Load properties specific to this project (required) -->		
+		<property file="${scratchpad.build-file.dir}/project.properties" />	
+		
+		<!-- Load properties specific to a user or environment (required) -->		
+		<property file="${scratchpad.build-file.dir}/local.properties" />
+		
+		<property name="scratchpad.tmp-dir" location="${scratchpad.build-file.dir}/tmp" />
+		<property name="scratchpad.output-dir" location="${scratchpad.build-file.dir}/output" />
+		
+		<propertyset id="scratchpad-properties">
+			<propertyref prefix="scratchpad." />
+		</propertyset>
+		
+	</target>
+		
+
+	<target name="init-tasks" description="Import library dependencies" depends="init-properties">
+		
+		<!-- Import ant-contrib library -->
+		<taskdef resource="net/sf/antcontrib/antlib.xml">
+			<classpath>
+				<pathelement location="${scratchpad.lib.ant-contrib.jar}" />
+			</classpath>
+		</taskdef>	
+		
+		<taskdef file="${scratchpad.build-file.dir}/lib.xml" uri="http://xylarium.org/ns/ant/macros/utils/scratchpad" />		
+		
+	</target>
+	
+	
+	<target name="check-xproc-processor" depends="init-properties, init-tasks, clean">
+		
+		<if>
+			<equals arg1="morgana" arg2="${scratchpad.xproc-processor}" />
+			<then>
+				<property name="scratchpad.xproc-processor.morgana" value="true" />
+			</then>
+			<elseif>
+				<equals arg1="calabash" arg2="${scratchpad.xproc-processor}" />
+				<then>
+					<property name="scratchpad.xproc-processor.calabash" value="true" />
+				</then>
+			</elseif>
+			<else>
+				<exit message="$${scratchpad.xproc-processor} must be set to either 'morgana' or 'calabash'" />
+			</else>
+		</if>
+		
+	</target>
+	
+	
+	<target name="init-classpath-morgana" depends="check-xproc-processor" if="scratchpad.xproc-processor.morgana">	
+
+		<echo message="Setting classpath for Morgana" />
+
+		<path id="scratchpad.classpath.morgana">
+			<!-- pathelement location="${java.class.path}" /-->     
+			<fileset dir="${scratchpad.lib.xproc-processor.morgana.lib}">
+				<include name="**/*.jar" />
+			</fileset>
+			<pathelement location="${scratchpad.lib.xproc-processor.morgana.jar}" />
+			<!-- Saxon needs to be after Morgana because of an XML resolver clash,
+				 see https://sourceforge.net/p/morganaxproc-iiise/tickets/192/ -->
+			<pathelement location="${scratchpad.lib.xslt-processor.saxon.jar}" />
+			<fileset dir="${scratchpad.lib.xslt-processor.saxon.lib}">
+				<include name="**/*.jar" />
+			</fileset>
+			<!-- Saxon needs to be before any other tools or libraries that also
+				 include a saxon jar as Morgana will use the first saxon jar found
+				 on the classpath. -->
+			<fileset dir="${scratchpad.lib.ixml-processor.nine-ml.lib}">
+				<include name="**/*.jar" />
+			</fileset>
+			<pathelement location="${scratchpad.lib.ixml-processor.nine-ml.jar}" />
+		</path>
+		
+		<property name="scratchpad.classpath.morgana" refid="scratchpad.classpath.morgana" />
+		
+	</target>
+	
+	
+	<target name="init-classpath-calabash" depends="check-xproc-processor" if="scratchpad.xproc-processor.calabash">	
+		
+		<echo message="Setting classpath for Calabash" />
+		
+		<local name="local.path.calabash.dir" />
+		<dirname property="local.path.calabash.dir" file="${scratchpad.lib.xproc-processor.calabash.jar}" />
+		
+		<path id="scratchpad.classpath.calabash">
+			<!-- pathelement location="${java.class.path}" /-->   
+			<fileset dir="${scratchpad.lib.xproc-processor.calabash.lib}">
+				<include name="**/*.jar" />
+			</fileset>
+			<pathelement location="${scratchpad.lib.xproc-processor.calabash.jar}" />   
+		</path>
+		
+		<property name="scratchpad.classpath.calabash" refid="scratchpad.classpath.calabash" />
+		
+	</target>
+		
+		
+	<target name="init-classpaths" depends="check-xproc-processor, init-classpath-morgana, init-classpath-calabash" />
+		
+		
+		
+	<target name="batch-validate" depends="clean-init">		
+		
+		<local name="local.output-dir" />
+		<property name="local.output-dir" location="${scratchpad.output-dir}/batch-validate" />
+		
+		<scratchpad:batch-validate
+			src-dir="${scratchpad.src-dir}"
+			result="${local.output-dir}"
+			xproc-processor="${scratchpad.xproc-processor}"
+		/>
+		
+	</target>	
+	
+		
+	<target name="karaoke-playlist" depends="clean-init">		
+				
+		<local name="local.songlist.name" />
+		<local name="local.output-dir" />
+		<basename property="local.songlist.name" file="${scratchpad.songlist}" suffix="txt" />
+		<property name="local.output-dir" location="${scratchpad.output-dir}/${local.songlist.name}" />
+		
+		<scratchpad:karaoke-playlist
+			src="${scratchpad.songlist}"
+			bug-fixes="${scratchpad.songlist.bugfixes}"
+			result="${local.output-dir}"
+			xproc-processor="${scratchpad.xproc-processor}"
+		/>
+								
+	</target>	
+	
+	
+	<target name="apply-bug-fixes" depends="clean-init">		
+		
+		<local name="local.songlist.name" />
+		<local name="local.output-dir" />
+		<basename property="local.songlist.name" file="${scratchpad.songlist}" suffix="txt" />
+		<property name="local.output-dir" location="${scratchpad.output-dir}/${local.songlist.name}" />
+		
+		<scratchpad:apply-bug-fixes
+			src="${scratchpad.songlist}"
+			bug-fixes="${scratchpad.songlist.bugfixes}"
+			result="${local.output-dir}"
+			xproc-processor="${scratchpad.xproc-processor}"
+		/>
+		
+	</target>	
+
+
+	<target name="clean-init" depends="init-properties, init-tasks, clean, init-classpaths" />
+
+	<target name="clean" depends="init-properties">
+		<delete dir="${scratchpad.tmp-dir}" />	
+		<delete dir="${scratchpad.output-dir}" />	
+	</target>	
+
+</project>
