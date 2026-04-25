@@ -12,5 +12,8 @@ tmp/
 *.tmp
 tmp.*
 
+# Archives
+*.zip
+
 # Bug reports
 bug-reports/
